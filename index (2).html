@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Primera cita 🐶</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --banana: #FFD93D;
+    --pink: #FF5C8A;
+    --night: #2B1B4D;
+    --mint: #7EE8C1;
+    --paper: #FFFFFF;
+    --display: "Bagel Fat One", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif;
+    --body: "Nunito", "Segoe UI", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: var(--body);
+    font-weight: 600;
+    color: var(--night);
+    background: var(--banana);
+    background-image: radial-gradient(circle at 1px 1px, rgba(43,27,77,.14) 1.5px, transparent 0);
+    background-size: 22px 22px;
+    padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+    overflow-x: hidden;
+  }
+  main { max-width: 520px; margin: 0 auto; }
+  .card {
+    background: var(--paper);
+    border: 4px solid var(--night);
+    border-radius: 28px;
+    box-shadow: 8px 8px 0 var(--night);
+    padding: 22px 20px 26px;
+    text-align: center;
+  }
+  h1 {
+    font-family: var(--display);
+    font-weight: 400;
+    font-size: clamp(2.2rem, 10vw, 3.2rem);
+    line-height: 1.02;
+    margin: 6px 0 4px;
+    transform: rotate(-2deg);
+  }
+  h2 { font-family: var(--display); font-weight: 400; font-size: 1.6rem; margin: 22px 0 8px; }
+  p { margin: 6px 0 14px; font-size: 1.05rem; line-height: 1.4; }
+  .cat {
+    display: block; margin: 12px auto 4px;
+    width: min(100%, 300px); height: 240px; object-fit: cover;
+    border: 4px solid var(--night); border-radius: 22px; background: var(--mint);
+  }
+  .cat-fallback {
+    width: min(100%, 300px); height: 240px; margin: 12px auto 4px;
+    display: grid; place-items: center; font-size: 6rem;
+    border: 4px solid var(--night); border-radius: 22px; background: var(--mint);
+  }
+  button, .chip {
+    font-family: var(--body); font-weight: 800; font-size: 1.1rem;
+    color: var(--night); cursor: pointer;
+    border: 4px solid var(--night); border-radius: 999px;
+    padding: 12px 26px; background: var(--mint);
+    box-shadow: 4px 4px 0 var(--night);
+    transition: transform .08s, box-shadow .08s;
+  }
+  button:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--night); }
+  button:focus-visible, .plan:focus-within, input:focus-visible {
+    outline: 4px solid var(--pink); outline-offset: 3px;
+  }
+  .row { display: flex; gap: 14px; justify-content: center; align-items: center; flex-wrap: wrap; min-height: 90px; margin-top: 14px; }
+  #yes { background: var(--pink); color: #fff; transition: transform .2s; }
+  #no { background: #fff; position: relative; touch-action: none; }
+  #no.runaway { position: fixed; z-index: 20; }
+
+  .hidden { display: none; }
+
+  .field { display: block; text-align: left; margin: 10px 0; font-weight: 800; }
+  input[type="date"], input[type="time"], textarea {
+    width: 100%; margin-top: 6px; font: inherit; font-weight: 600; color: var(--night);
+    border: 3px solid var(--night); border-radius: 14px; padding: 10px 12px; background: #fff;
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .plans { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 6px; }
+  .plan {
+    position: relative; display: flex; align-items: center; gap: 8px; text-align: left;
+    border: 3px solid var(--night); border-radius: 16px; padding: 10px 12px; background: #fff;
+    cursor: pointer; font-weight: 800; font-size: .98rem; line-height: 1.15;
+    transition: background .12s, transform .12s;
+  }
+  .plan input { position: absolute; opacity: 0; pointer-events: none; }
+  .plan .e { font-size: 1.5rem; }
+  .plan:has(input:checked) { background: var(--mint); transform: rotate(-1.5deg); box-shadow: 3px 3px 0 var(--night); }
+  .plan.more { grid-column: 1 / -1; border-style: dashed; }
+  .plan.more:has(input:checked) { background: var(--banana); }
+
+  #ideas { margin: 8px 0 0; padding: 14px; border: 3px dashed var(--pink); border-radius: 16px; }
+  #ideas strong { display: block; font-size: 1.1rem; margin-bottom: 10px; }
+  #ideas button { font-size: .95rem; padding: 8px 18px; }
+
+  #send { background: var(--pink); color: #fff; width: 100%; margin-top: 18px; }
+  #err { color: #c4163f; font-weight: 800; min-height: 1.3em; margin: 8px 0 0; }
+  .small { font-size: .85rem; opacity: .8; }
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<main>
+
+  <!-- PANTALLA 1: la pregunta -->
+  <section class="card" id="s1">
+    <h1>Primera cita 🐾</h1>
+    <p>Tengo una pregunta muy seria.<br>Este perrito también la está esperando.</p>
+    <div id="cat1"></div>
+    <h2>¿Quieres salir conmigo?</h2>
+    <div class="row" id="btns">
+      <button id="yes" type="button">¡Sí! 🐶</button>
+      <button id="no" type="button">No</button>
+    </div>
+  </section>
+
+  <!-- PANTALLA 2: detalles -->
+  <section class="card hidden" id="s2">
+    <h1>¡Dijo que sí! 🎉</h1>
+    <div id="cat2"></div>
+    <p>Ahora toca lo importante: organizar la misión.</p>
+
+    <div class="two">
+      <label class="field">📅 Día
+        <input type="date" id="day">
+      </label>
+      <label class="field">⏰ Hora
+        <input type="time" id="hour">
+      </label>
+    </div>
+
+    <h2>¿Qué hacemos?</h2>
+    <p class="small">Elige todos los que quieras.</p>
+    <div class="plans" id="plans"></div>
+
+    <div id="ideas" class="hidden">
+      <strong id="ideaText"></strong>
+      <button type="button" id="ideaBtn">Otra idea 🎲</button>
+    </div>
+
+    <label class="field">💬 ¿Algo más que quieras decirme?
+      <textarea id="note" placeholder="Alergias, antojos, sugerencias, memes…"></textarea>
+    </label>
+
+    <p id="err" role="alert"></p>
+    <button type="button" id="send">Confirmar por WhatsApp 💌</button>
+    <p class="small">Se abrirá WhatsApp con el mensaje ya escrito. Si sale vacío, pégalo: ya quedó copiado 📋</p>
+  </section>
+
+</main>
+
+<script>
+/* ============ CONFIGURACIÓN (edita esto) ============ */
+// Tu usuario de WhatsApp (sin @). No expone tu número.
+const WHATSAPP_USER = "yosephcayco";
+
+// OPCIONAL: recibir también la respuesta por Gmail con Formspree (gratis).
+// Crea un formulario en formspree.io con tu correo y pega aquí su URL, ej: "https://formspree.io/f/abcdwxyz"
+// Déjalo vacío ("") si no quieres usar correo.
+const FORM_ENDPOINT = "";
+
+// Si quieres usar tus propias fotos de perritos, súbelas a una carpeta "img" y ponlas aquí:
+// const DOG_IMAGES = ["img/perro1.jpg", "img/perro2.jpg"];
+const DOG_IMAGES = [];
+/* ===================================================== */
+
+const PLANS = [
+  ["🍕", "Cenar rico"], ["🎬", "Cine"], ["☕", "Café o chocolate"], ["🚶", "Paseo"],
+  ["🍦", "Helado"], ["🧺", "Picnic"], ["🎤", "Karaoke"], ["🎳", "Bolos o juegos"],
+  ["🐕", "Parque con perritos"], ["🖼️", "Museo o exposición"]
+];
+const EXTRA_IDEAS = [
+  "Ir a un mercadillo y comprar algo ridículo",
+  "Noche de pelis con mantita y palomitas",
+  "Mini golf (el que pierde invita el postre)",
+  "Cocinar juntos una receta que ninguno sabe hacer",
+  "Ver el atardecer en un mirador",
+  "Tarde de videojuegos o juegos de mesa",
+  "Visitar un refugio de perritos y adoptar... al menos una caricia",
+  "Probar un restaurante de comida que nunca hayamos comido",
+  "Tour de postres: un lugar, un postre",
+  "Paseo en bici o patines"
+];
+const NO_TEXTS = ["No", "¿En serio?", "Piénsalo bien", "Mira ese perrito 🥺", "Error 404: 'No' no existe", "Mi perrito está llorando", "Ya, di que sí 🐕"];
+
+const $ = id => document.getElementById(id);
+
+/* ----- Fotos de perritos (con respaldo de emoji) ----- */
+function catImg(container) {
+  const holder = $(container);
+  const fallback = () => { holder.innerHTML = '<div class="cat-fallback" role="img" aria-label="Perrito">🐶</div>'; };
+  const img = new Image();
+  img.className = "cat";
+  img.alt = "Un perrito adorable";
+  img.onerror = fallback;
+  holder.innerHTML = "";
+  holder.appendChild(img);
+  if (DOG_IMAGES.length) {
+    img.src = DOG_IMAGES[Math.floor(Math.random() * DOG_IMAGES.length)];
+  } else {
+    fetch("https://dog.ceo/api/breeds/image/random")
+      .then(r => r.json())
+      .then(d => { img.src = d.message; })
+      .catch(fallback);
+  }
+}
+catImg("cat1");
+
+/* ----- Botón "No" que se escapa ----- */
+const no = $("no"), yes = $("yes");
+let escapes = 0;
+function escape(e) {
+  if (e) e.preventDefault();
+  escapes++;
+  no.classList.add("runaway");
+  const pad = 12;
+  const w = no.offsetWidth, h = no.offsetHeight;
+  const x = pad + Math.random() * (window.innerWidth - w - pad * 2);
+  const y = pad + Math.random() * (window.innerHeight - h - pad * 2);
+  no.style.left = x + "px";
+  no.style.top = y + "px";
+  no.textContent = NO_TEXTS[Math.min(escapes, NO_TEXTS.length - 1)];
+  const scale = Math.min(1 + escapes * 0.12, 1.9);
+  yes.style.transform = "scale(" + scale + ")";
+}
+no.addEventListener("mouseenter", escape);
+no.addEventListener("pointerdown", escape);
+no.addEventListener("touchstart", escape, { passive: false });
+no.addEventListener("click", escape);
+
+/* ----- Pasar a pantalla 2 ----- */
+yes.addEventListener("click", () => {
+  $("s1").classList.add("hidden");
+  no.classList.add("hidden");
+  $("s2").classList.remove("hidden");
+  catImg("cat2");
+  window.scrollTo({ top: 0 });
+  boom();
+});
+
+/* ----- Planes ----- */
+const plansBox = $("plans");
+PLANS.forEach(([e, t]) => {
+  plansBox.insertAdjacentHTML("beforeend",
+    `<label class="plan"><input type="checkbox" value="${t}"><span class="e">${e}</span><span>${t}</span></label>`);
+});
+plansBox.insertAdjacentHTML("beforeend",
+  `<label class="plan more"><input type="checkbox" id="moreIdeas" value="Quiero más recomendaciones"><span class="e">✨</span><span>Quiero más recomendaciones</span></label>`);
+
+function randomIdea() { return EXTRA_IDEAS[Math.floor(Math.random() * EXTRA_IDEAS.length)]; }
+$("moreIdeas").addEventListener("change", e => {
+  $("ideas").classList.toggle("hidden", !e.target.checked);
+  if (e.target.checked) $("ideaText").textContent = "💡 " + randomIdea();
+});
+$("ideaBtn").addEventListener("click", () => { $("ideaText").textContent = "💡 " + randomIdea(); });
+
+/* ----- Fecha mínima: hoy ----- */
+const today = new Date();
+$("day").min = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+
+/* ----- Enviar por WhatsApp ----- */
+$("send").addEventListener("click", () => {
+  const day = $("day").value, hour = $("hour").value, note = $("note").value.trim();
+  const chosen = [...plansBox.querySelectorAll("input:checked")].map(i => i.value);
+  const err = $("err");
+  if (!day) { err.textContent = "Falta elegir un día 📅"; return; }
+  if (!chosen.length) { err.textContent = "Elige al menos un plan 🐾"; return; }
+  err.textContent = "";
+
+  const [y, m, d] = day.split("-").map(Number);
+  const dayText = new Date(y, m - 1, d).toLocaleDateString("es", { weekday: "long", day: "numeric", month: "long" });
+  let msg = "¡Acepto la cita! 🐶🐾\n\n📅 Día: " + dayText;
+  if (hour) msg += "\n⏰ Hora: " + hour;
+  msg += "\n🎯 Planes: " + chosen.join(", ");
+  if (note) msg += "\n💬 " + note;
+
+  boom();
+  // Copia el mensaje por si WhatsApp no lo trae escrito
+  try { navigator.clipboard.writeText(msg); } catch (e) {}
+  // Aviso por correo (opcional)
+  if (FORM_ENDPOINT) {
+    fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify({ asunto: "¡Aceptó la cita!", mensaje: msg })
+    }).catch(() => {});
+  }
+  const url = "https://wa.me/" + WHATSAPP_USER + "?text=" + encodeURIComponent(msg);
+  setTimeout(() => { window.location.href = url; }, 900);
+});
+
+/* ----- Confeti ----- */
+const cv = $("confetti"), ctx = cv.getContext("2d");
+function boom() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  cv.width = innerWidth; cv.height = innerHeight;
+  const colors = ["#FF5C8A", "#7EE8C1", "#FFD93D", "#2B1B4D", "#ffffff"];
+  const bits = Array.from({ length: 130 }, () => ({
+    x: innerWidth / 2, y: innerHeight * 0.4,
+    vx: (Math.random() - 0.5) * 16, vy: -Math.random() * 14 - 3,
+    s: 5 + Math.random() * 7, c: colors[Math.floor(Math.random() * colors.length)],
+    r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.4
+  }));
+  let frames = 0;
+  (function tick() {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    bits.forEach(b => {
+      b.vy += 0.35; b.x += b.vx; b.y += b.vy; b.r += b.vr;
+      ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.r);
+      ctx.fillStyle = b.c; ctx.fillRect(-b.s / 2, -b.s / 2, b.s, b.s * 0.6);
+      ctx.restore();
+    });
+    if (++frames < 130) requestAnimationFrame(tick); else ctx.clearRect(0, 0, cv.width, cv.height);
+  })();
+}
+</script>
+</body>
+</html>
