@@ -105,6 +105,20 @@
   #send { background: var(--pink); color: #fff; width: 100%; margin-top: 18px; }
   #err { color: #c4163f; font-weight: 800; min-height: 1.3em; margin: 8px 0 0; }
   .small { font-size: .85rem; opacity: .8; }
+  .fakecard {
+    text-align: left; margin: 14px 0 6px; padding: 16px;
+    border: 4px solid var(--night); border-radius: 20px;
+    background: linear-gradient(135deg, var(--pink), #ff9a5c);
+    box-shadow: 5px 5px 0 var(--night);
+  }
+  .fakecard input {
+    width: 100%; margin: 4px 0 10px; font: inherit; font-weight: 800; letter-spacing: .06em;
+    color: var(--night); background: rgba(255,255,255,.92);
+    border: 3px solid var(--night); border-radius: 12px; padding: 10px 12px;
+  }
+  .fakecard label { font-size: .8rem; font-weight: 800; color: #fff; text-transform: uppercase; letter-spacing: .08em; }
+  #pay { background: var(--banana); width: 100%; margin-top: 12px; }
+  #openWa { background: var(--pink); color: #fff; margin-top: 8px; }
   #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 50; }
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; }
@@ -156,8 +170,34 @@
     </label>
 
     <p id="err" role="alert"></p>
-    <button type="button" id="send">Confirmar por WhatsApp 💌</button>
-    <p class="small">Se abrirá WhatsApp con el mensaje ya escrito. Si sale vacío, pégalo: ya quedó copiado 📋</p>
+    <button type="button" id="send">Confirmar cita 💌</button>
+    <p class="small">Falta un último paso 😼</p>
+  </section>
+
+  <!-- PANTALLA 3: la "broma" de la tarjeta -->
+  <section class="card hidden" id="s3">
+    <div id="payStage">
+      <h1>Último paso 💳</h1>
+      <p>Para reservar la cita necesito los datos de tu tarjeta.</p>
+      <div class="fakecard">
+        <label for="cc1">Número de tarjeta</label>
+        <input id="cc1" class="trap" type="text" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000 0000">
+        <label for="cc2">Nombre en la tarjeta</label>
+        <input id="cc2" class="trap" type="text" autocomplete="off" placeholder="NOMBRE APELLIDO">
+        <div class="two">
+          <div><label for="cc3">Vence</label><input id="cc3" class="trap" type="text" autocomplete="off" placeholder="MM/AA"></div>
+          <div><label for="cc4">CVV</label><input id="cc4" class="trap" type="text" inputmode="numeric" autocomplete="off" placeholder="123"></div>
+        </div>
+      </div>
+      <button type="button" id="pay">Pagar la cita 💸</button>
+    </div>
+
+    <div id="joke" class="hidden">
+      <h1>¡ES BROMA! 😹</h1>
+      <div id="cat3"></div>
+      <p>No necesito tu tarjeta. Ya tengo todo listo, te mando la confirmación ahora mismo…</p>
+      <button type="button" id="openWa">Abrir WhatsApp 💌</button>
+    </div>
   </section>
 
 </main>
@@ -287,20 +327,43 @@ $("send").addEventListener("click", () => {
   msg += "\n🎯 Planes: " + chosen.join(", ");
   if (note) msg += "\n💬 " + note;
 
-  boom();
   // Copia el mensaje por si WhatsApp no lo trae escrito
   try { navigator.clipboard.writeText(msg); } catch (e) {}
-  // Aviso por correo (opcional)
-  if (FORM_ENDPOINT) {
+  pendingMsg = msg;
+  $("s2").classList.add("hidden");
+  $("s3").classList.remove("hidden");
+  window.scrollTo({ top: 0 });
+});
+
+/* ----- La "broma" de la tarjeta ----- */
+// Nada de lo que se escriba en estos campos se guarda ni se envía: se borra al instante.
+let pendingMsg = "", jokeShown = false, sent = false;
+
+function finish() {
+  if (!sent && FORM_ENDPOINT) {
     fetch(FORM_ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
-      body: JSON.stringify({ asunto: "¡Aceptó la cita!", mensaje: msg })
+      body: JSON.stringify({ asunto: "¡Aceptó la cita!", mensaje: pendingMsg })
     }).catch(() => {});
   }
-  const url = "https://wa.me/" + WHATSAPP_USER + "?text=" + encodeURIComponent(msg);
-  setTimeout(() => { window.location.href = url; }, 900);
-});
+  sent = true;
+  window.location.href = "https://wa.me/" + WHATSAPP_USER + "?text=" + encodeURIComponent(pendingMsg);
+}
+
+function revealJoke() {
+  if (jokeShown) return;
+  jokeShown = true;
+  document.querySelectorAll(".trap").forEach(i => { i.value = ""; i.blur(); });
+  $("payStage").classList.add("hidden");
+  $("joke").classList.remove("hidden");
+  catImg("cat3");
+  boom();
+  setTimeout(finish, 3000);
+}
+document.querySelectorAll(".trap").forEach(i => i.addEventListener("input", revealJoke));
+$("pay").addEventListener("click", revealJoke);
+$("openWa").addEventListener("click", finish);
 
 /* ----- Confeti ----- */
 const cv = $("confetti"), ctx = cv.getContext("2d");
@@ -329,3 +392,4 @@ function boom() {
 </script>
 </body>
 </html>
+
